@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { transcribeAudio } from "@/app/lib/groq";
 
+function isGarbageTranscript(text: string): boolean {
+  const cleaned = text.trim();
+  if (cleaned.length < 10) return true;
+  if (/^[\s.…,\-]+$/.test(cleaned)) return true;
+  return false;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const apiKey = req.headers.get("x-groq-api-key");
@@ -22,7 +29,7 @@ export async function POST(req: NextRequest) {
     }
 
     const text = await transcribeAudio(apiKey, audioFile);
-    return NextResponse.json({ text });
+    return NextResponse.json({ text: isGarbageTranscript(text) ? "": text });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("Transcription error:", message);
