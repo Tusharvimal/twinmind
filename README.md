@@ -69,7 +69,6 @@ Chat prompt prioritizes brevity — 2-4 sentences by default. Adds knowledge bey
 ## Known Limitations
 
 - Whisper hallucinates on near-silent audio. A post-transcription filter drops transcripts under 10 characters or consisting only of punctuation, which catches most cases without risking false positives on real speech.
-- Mic only — no tab audio capture. Adding `getDisplayMedia({ audio: true })` would cover the other side of a call but is out of scope here.
 
 ---
 
