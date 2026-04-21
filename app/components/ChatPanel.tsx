@@ -74,10 +74,12 @@ export default function ChatPanel({
       setError(null);
 
       try {
-        const history = messagesRef.current.map((m) => ({
-          role: m.role,
-          content: m.content,
-        }));
+        const history = messagesRef.current
+          .slice(-10)
+          .map((m) => ({
+            role: m.role,
+            content: m.content,
+          }));
 
         const transcript = linesRef.current.map((l) => ({
           text: l.text,
@@ -123,16 +125,20 @@ export default function ChatPanel({
           );
         }
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Unknown error";
-        setError(message);
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantMsg.id
-              ? { ...m, content: `[Error: ${message}]` }
-              : m
-          )
-        );
-      } finally {
+          const message = err instanceof Error ? err.message : "Unknown error";
+          const isRateLimit = message.includes("429") || message.includes("rate_limit");
+          const friendlyMessage = isRateLimit
+            ? "Rate limit reached on Groq's free tier. Wait ~30 seconds and try again, or upgrade your Groq plan."
+            : message;
+          setError(friendlyMessage);
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantMsg.id
+                ? { ...m, content: `[${friendlyMessage}]` }
+                : m
+            )
+          );
+        } finally {
         setStreaming(false);
       }
     },
